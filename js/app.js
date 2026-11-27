@@ -1,10 +1,10 @@
 // 합동 비서실 — 실시간 오피스 (Firebase Realtime Database)
-import { db } from "./config.js?v=20261127c";
+import { db } from "./config.js?v=20261127d";
 import {
   ref, set, onValue, onDisconnect, push, remove, update, query, limitToLast
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-import { W, H, ROOMS, buildBackground, zoneAt, standable, findPath } from "./office.js?v=20261127c";
-import { drawCharacter, drawPreview, SUIT_COLORS } from "./character.js?v=20261127c";
+import { W, H, ROOMS, buildBackground, zoneAt, standable, findPath } from "./office.js?v=20261127d";
+import { drawCharacter, drawPreview, SUIT_COLORS } from "./character.js?v=20261127d";
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -72,7 +72,7 @@ function updateCamera() {
   if (!w || !h) return;
   let scale, ox, oy;
   if (w < 720 && state.me && state.joined) {
-    scale = Math.max(0.62, Math.min(w / 520, h / 430));
+    scale = Math.max(0.72, Math.min(w / 440, h / 380));
     const cx = state.me.x, cy = state.me.y;
     ox = w / 2 - cx * scale;
     oy = h / 2 - cy * scale;
@@ -560,7 +560,18 @@ canvas.addEventListener("pointerdown", (e) => {
 // 모바일 방향 버튼
 document.querySelectorAll("#dpad button").forEach((btn) => {
   const dir = btn.dataset.dir;
-  const on = (e) => { e.preventDefault(); state.keys.add(dir); };
+  const VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  const on = (e) => {
+    e.preventDefault();
+    state.keys.add(dir);
+    // 가볍게 탭해도 한 걸음 움직이도록
+    if (state.me && VEC[dir]) {
+      const [dx, dy] = VEC[dir];
+      moveBy(state.me, dx * 20, dy * 20);
+      state.me.dir = dx < 0 ? "left" : state.me.dir;
+      pushPresence(true);
+    }
+  };
   const off = (e) => { e.preventDefault(); state.keys.delete(dir); };
   btn.addEventListener("pointerdown", on);
   btn.addEventListener("pointerup", off);
