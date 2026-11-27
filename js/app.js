@@ -1,10 +1,10 @@
 // 합동 비서실 — 실시간 오피스 (Firebase Realtime Database)
-import { db } from "./config.js";
+import { db } from "./config.js?v=20261127a";
 import {
   ref, set, onValue, onDisconnect, push, remove, update, query, limitToLast
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-import { W, H, ROOMS, buildBackground, zoneAt, standable, findPath } from "./office.js";
-import { drawCharacter, drawPreview, SUIT_COLORS } from "./character.js";
+import { W, H, ROOMS, buildBackground, zoneAt, standable, findPath } from "./office.js?v=20261127a";
+import { drawCharacter, drawPreview, SUIT_COLORS } from "./character.js?v=20261127a";
 
 const $ = (sel) => document.querySelector(sel);
 
