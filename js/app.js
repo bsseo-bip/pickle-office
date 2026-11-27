@@ -1,10 +1,10 @@
 // 합동 비서실 — 실시간 오피스 (Firebase Realtime Database)
-import { db } from "./config.js?v=20261127e";
+import { db } from "./config.js?v=20261127f";
 import {
   ref, set, onValue, onDisconnect, push, remove, update, query, limitToLast
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-import { W, H, ROOMS, buildBackground, zoneAt, standable, findPath } from "./office.js?v=20261127e";
-import { drawCharacter, drawPreview, SUIT_COLORS } from "./character.js?v=20261127e";
+import { W, H, ROOMS, buildBackground, zoneAt, standable, findPath } from "./office.js?v=20261127f";
+import { drawCharacter, drawPreview, SUIT_COLORS } from "./character.js?v=20261127f";
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -159,7 +159,7 @@ function setupDatabase() {
     for (const [id, p] of Object.entries(val)) {
       if (id === uid) continue;
       if (!p || !p.name) continue;
-      if (p.t && now - p.t > 90000) continue;
+      if (p.t && now - p.t > 210000) continue;
       seen.add(id);
       const prev = state.others.get(id);
       if (!prev) {
@@ -293,8 +293,7 @@ function step(dt, t) {
     o.phase = (o.phase || 0) + dt * (o.moving ? 1 : 0.4);
   }
 
-  // 주기적 하트비트
-  if (state.joined && Date.now() - state.lastPush > 15000) pushPresence(true);
+  // 접속 하트비트는 아래 setInterval이 담당한다 (백그라운드 탭에서도 유지)
 }
 
 function render(t) {
@@ -716,6 +715,15 @@ function enterOffice(profile) {
 
 window.addEventListener("pagehide", () => {
   if (state.joined) remove(myRef()).catch(() => {});
+});
+
+// 백그라운드 탭에서도 접속 상태를 유지한다.
+setInterval(() => {
+  if (state.joined && state.connected) pushPresence(true);
+}, 15000);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && state.joined) pushPresence(true);
 });
 
 /* ---------------- 시작 ---------------- */
