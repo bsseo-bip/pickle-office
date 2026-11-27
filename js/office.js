@@ -621,27 +621,30 @@ function drawWalls(ctx) {
 
 function drawLabels(ctx) {
   const labels = [
-    { r: ROOMS.meeting, color: "#8fa6d8" },
-    { r: ROOMS.work, color: "#7fbfa4" },
-    { r: ROOMS.lounge, color: "#c9a978" }
+    { r: ROOMS.meeting, color: "#7f93c8" },
+    { r: ROOMS.work, color: "#63ab8c" },
+    { r: ROOMS.lounge, color: "#bf9f6c" }
   ];
   ctx.save();
-  ctx.textAlign = "center";
+  ctx.textAlign = "left";
   for (const { r, color } of labels) {
-    const cx = r.x + r.w / 2;
-    const cy = r.key === "lounge" ? r.y + 34 : r.y + 100;
-    ctx.fillStyle = "rgba(255,255,255,0.55)";
-    rr(ctx, cx - 54, cy - 17, 108, 34, 17); ctx.fill();
+    const x = r.x + 22;
+    const y = r.y + 40;
     ctx.fillStyle = color;
-    ctx.font = "700 13px -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
-    ctx.fillText(r.name, cx, cy + 1);
-    ctx.fillStyle = "rgba(120,140,170,0.85)";
-    ctx.font = "600 8.5px -apple-system, 'Segoe UI', sans-serif";
-    ctx.fillText(r.en, cx, cy + 12);
+    ctx.beginPath();
+    ctx.arc(x + 3, y - 4, 3.4, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = "rgba(52,68,94,0.72)";
+    ctx.font = "700 12.5px -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+    ctx.fillText(r.name, x + 13, y + 1);
+    ctx.fillStyle = "rgba(120,140,170,0.75)";
+    ctx.font = "600 8px -apple-system, 'Segoe UI', sans-serif";
+    ctx.fillText(r.en, x + 13, y + 12);
   }
   // 복도 표시
-  ctx.fillStyle = "rgba(150,170,200,0.5)";
+  ctx.fillStyle = "rgba(150,170,200,0.55)";
   ctx.font = "600 10px -apple-system, 'Apple SD Gothic Neo', sans-serif";
+  ctx.textAlign = "center";
   ctx.fillText("복도 · CORRIDOR", 640, 478);
   ctx.restore();
 }

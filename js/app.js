@@ -1,10 +1,10 @@
 // 합동 비서실 — 실시간 오피스 (Firebase Realtime Database)
-import { db } from "./config.js?v=20261127a";
+import { db } from "./config.js?v=20261127b";
 import {
   ref, set, onValue, onDisconnect, push, remove, update, query, limitToLast
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-import { W, H, ROOMS, buildBackground, zoneAt, standable, findPath } from "./office.js?v=20261127a";
-import { drawCharacter, drawPreview, SUIT_COLORS } from "./character.js?v=20261127a";
+import { W, H, ROOMS, buildBackground, zoneAt, standable, findPath } from "./office.js?v=20261127b";
+import { drawCharacter, drawPreview, SUIT_COLORS } from "./character.js?v=20261127b";
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -609,6 +609,7 @@ function openModal(firstTime) {
   swatches.querySelectorAll(".swatch-btn").forEach((x) => {
     x.classList.toggle("is-on", x.dataset.color === draft.color);
   });
+  $("#closeModal").hidden = !state.joined;
   preview();
   modal.hidden = false;
   setTimeout(() => $("#fName").focus(), 60);
@@ -654,6 +655,12 @@ $("#joinBtn").addEventListener("click", () => {
 });
 
 $("#meBtn").addEventListener("click", () => openModal(!state.joined));
+
+$("#closeModal").addEventListener("click", () => { modal.hidden = true; });
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !modal.hidden && state.joined) modal.hidden = true;
+});
 
 $("#shareBtn").addEventListener("click", async () => {
   const url = location.href.split("#")[0];
