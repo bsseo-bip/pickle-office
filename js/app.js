@@ -230,12 +230,12 @@ let lastFrame = 0;
 function frame(t) {
   const dt = Math.min(0.05, (t - lastFrame) / 1000 || 0.016);
   lastFrame = t;
-  update(dt, t);
+  step(dt, t);
   render(t);
   requestAnimationFrame(frame);
 }
 
-function update(dt, t) {
+function step(dt, t) {
   const me = state.me;
   if (me) {
     const k = state.keys;
