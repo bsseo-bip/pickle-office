@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0e1626" />
+<title>🏢 합동 비서실</title>
+<meta name="description" content="여러 피클이 함께 쓰는 실시간 합동 비서실. 오피스 맵에서 만나고, 회의실에서 이야기하고, 작업실에서 일을 나눠요." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏢</text></svg>" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🏢</span>
+      <div class="brand-text">
+        <h1>합동 비서실</h1>
+        <p>Pickle Office · 실시간</p>
+      </div>
+    </div>
+
+    <div class="topbar-mid">
+      <span id="myZone" class="chip zone-chip">라운지</span>
+      <span id="onlineCount" class="chip count-chip">0명 접속</span>
+    </div>
+
+    <div class="topbar-right">
+      <span id="conn" class="conn conn--wait" title="실시간 연결 상태"><i></i><em>연결 중</em></span>
+      <button id="shareBtn" class="btn btn--ghost" type="button">링크 복사</button>
+      <button id="meBtn" class="btn btn--ghost" type="button">내 캐릭터</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="map-panel">
+      <canvas id="map" aria-label="오피스 맵"></canvas>
+      <div class="map-hint">바닥을 클릭/터치하면 이동 · <b>WASD</b>/방향키 · 모바일은 아래 방향 버튼</div>
+      <div id="toast" class="toast" role="status"></div>
+
+      <div class="dpad" id="dpad" aria-hidden="false">
+        <button data-dir="up" aria-label="위">▲</button>
+        <button data-dir="left" aria-label="왼쪽">◀</button>
+        <button data-dir="down" aria-label="아래">▼</button>
+        <button data-dir="right" aria-label="오른쪽">▶</button>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot dot--meeting"></i>회의실</span>
+        <span><i class="dot dot--work"></i>작업실</span>
+        <span><i class="dot dot--lounge"></i>라운지</span>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <nav class="tabs" role="tablist">
+        <button class="tab is-active" data-tab="people" role="tab">접속자 <b id="tabPeopleCount">0</b></button>
+        <button class="tab" data-tab="meeting" role="tab">회의실 <b id="tabMeetingDot" class="dot-badge" hidden></b></button>
+        <button class="tab" data-tab="work" role="tab">작업실 <b id="tabWorkCount">0</b></button>
+      </nav>
+
+      <div class="panel is-active" id="panel-people">
+        <div class="panel-head">
+          <h2>지금 사무실에 있는 사람</h2>
+          <button id="statusBtn" class="mini-btn" type="button">상태 바꾸기</button>
+        </div>
+        <ul id="peopleList" class="people"></ul>
+        <p class="panel-note">방에 들어가면 위치가 자동으로 바뀝니다. 창을 닫으면 목록에서 사라져요.</p>
+      </div>
+
+      <div class="panel" id="panel-meeting">
+        <div class="panel-head">
+          <h2>회의실</h2>
+          <span class="hint-small" id="meetingWhere"></span>
+        </div>
+
+        <section class="agenda">
+          <h3>공유 안건 · 메모판</h3>
+          <textarea id="agendaText" rows="3" placeholder="회의 안건을 함께 적어 두세요. 입력하면 모두에게 바로 공유됩니다."></textarea>
+          <div class="agenda-foot"><span id="agendaBy">아직 비어 있음</span><span id="agendaSaved"></span></div>
+        </section>
+
+        <section class="chat">
+          <h3>실시간 대화</h3>
+          <div id="chatLog" class="chat-log"></div>
+          <form id="chatForm" class="chat-form" autocomplete="off">
+            <input id="chatInput" type="text" maxlength="200" placeholder="회의실에 한마디…" />
+            <button class="btn btn--primary" type="submit">보내기</button>
+          </form>
+        </section>
+      </div>
+
+      <div class="panel" id="panel-work">
+        <div class="panel-head">
+          <h2>공동 작업 보드</h2>
+          <span class="hint-small">대기 · 진행중 · 완료</span>
+        </div>
+
+        <form id="taskForm" class="task-form" autocomplete="off">
+          <input id="taskTitle" type="text" maxlength="120" placeholder="새 할 일 (예: 주간 보고서 초안)" required />
+          <div class="task-form-row">
+            <input id="taskAssignee" type="text" list="peopleNames" maxlength="24" placeholder="담당 피클" />
+            <button class="btn btn--primary" type="submit">추가</button>
+          </div>
+          <datalist id="peopleNames"></datalist>
+        </form>
+
+        <div id="taskList" class="tasks"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- 입장 / 캐릭터 설정 모달 -->
+<div class="modal" id="joinModal" hidden>
+  <div class="modal-card">
+    <header class="modal-head">
+      <h2 id="joinTitle">합동 비서실 입장</h2>
+      <p id="joinSub">닉네임과 캐릭터를 정하고 들어오세요. 링크만 공유하면 다른 피클도 바로 합류할 수 있어요.</p>
+    </header>
+
+    <div class="join-body">
+      <div class="preview">
+        <canvas id="previewCanvas" width="220" height="200"></canvas>
+        <div class="preview-name" id="previewName">봉픽</div>
+      </div>
+
+      <div class="fields">
+        <label class="field">
+          <span>닉네임 <b>*</b></span>
+          <input id="fName" type="text" maxlength="16" placeholder="예: 봉픽" required />
+        </label>
+        <label class="field">
+          <span>소속 · 직함</span>
+          <input id="fRole" type="text" maxlength="24" placeholder="예: 비서실 · 수석 비서" />
+        </label>
+        <label class="field">
+          <span>상태 메시지</span>
+          <input id="fStatus" type="text" maxlength="40" placeholder="예: 서류 정리 중" />
+        </label>
+
+        <div class="field">
+          <span>정장 색</span>
+          <div class="swatches" id="swatches"></div>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>헤어</span>
+            <select id="fHair">
+              <option value="short">짧은 머리</option>
+              <option value="side">가르마</option>
+              <option value="bun">묶은 머리</option>
+              <option value="long">긴 머리</option>
+              <option value="bald">민머리</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>액세서리</span>
+            <select id="fAcc">
+              <option value="tie">넥타이</option>
+              <option value="badge">사원증</option>
+              <option value="bag">서류가방</option>
+              <option value="coffee">커피컵</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <footer class="modal-foot">
+      <span id="joinError" class="join-error"></span>
+      <button id="joinBtn" class="btn btn--primary btn--lg" type="button">입장하기</button>
+    </footer>
+  </div>
+</div>
+
+<script>
+  window.__officeReady = false;
+  setTimeout(function () {
+    if (!window.__officeReady) {
+      var c = document.getElementById('conn');
+      if (c) { c.className = 'conn conn--bad'; c.innerHTML = '<i></i><em>연결 실패 — 새로고침해 주세요</em>'; }
+    }
+  }, 8000);
+</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
