@@ -21,17 +21,17 @@ const WALK_RECTS = [
 // 가구: solid 이면 캐릭터가 통과하지 못한다.
 export const FURNITURE = [
   // --- 회의실 ---
-  { type: "whiteboard", x: 70, y: 35, w: 250, h: 12 },
+  { type: "whiteboard", x: 70, y: 34, w: 250, h: 16 },
   { type: "screen", x: 402, y: 35, w: 116, h: 11 },
-  { type: "clock", x: 556, y: 58 },
+  { type: "clock", x: 556, y: 74 },
   { type: "table", x: 180, y: 142, w: 242, h: 148, solid: true, chairs: 8 },
-  { type: "coffee", x: 478, y: 58, w: 72, h: 46, solid: true },
+  { type: "coffee", x: 446, y: 58, w: 72, h: 46, solid: true },
   { type: "cabinet", x: 496, y: 318, w: 66, h: 88, solid: true },
   { type: "plant", cx: 70, cy: 380, r: 19, solid: true },
   { type: "plant", cx: 548, cy: 200, r: 15, solid: true },
 
   // --- 작업실 ---
-  { type: "whiteboard", x: 760, y: 35, w: 236, h: 12 },
+  { type: "whiteboard", x: 760, y: 34, w: 236, h: 16 },
   { type: "shelf", x: 1128, y: 40, w: 112, h: 34, solid: true },
   { type: "desk", x: 750, y: 100, w: 150, h: 64, solid: true },
   { type: "desk", x: 950, y: 100, w: 150, h: 64, solid: true },
@@ -429,15 +429,35 @@ function drawWhiteboard(ctx, f) {
   ctx.save();
   shadowOn(ctx, 8, 0.14);
   ctx.fillStyle = "#ffffff";
-  rr(ctx, f.x, f.y, f.w, f.h, 4); ctx.fill();
+  rr(ctx, f.x, f.y, f.w, f.h, 3); ctx.fill();
   shadowOff(ctx);
-  ctx.strokeStyle = "#c3cedd"; ctx.lineWidth = 2;
-  rr(ctx, f.x, f.y, f.w, f.h, 4); ctx.stroke();
-  ctx.strokeStyle = "#6f8cff"; ctx.lineWidth = 1.6;
-  ctx.beginPath(); ctx.moveTo(f.x + 12, f.y + f.h + 10); ctx.lineTo(f.x + 54, f.y + f.h + 4);
-  ctx.lineTo(f.x + 92, f.y + f.h + 12); ctx.lineTo(f.x + 140, f.y + f.h + 5); ctx.stroke();
+  // 은은한 판면
+  ctx.fillStyle = "rgba(232,240,250,0.9)";
+  rr(ctx, f.x + 3, f.y + 3, f.w - 6, f.h - 6, 2); ctx.fill();
+  // 판서
+  const mid = f.y + f.h / 2;
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = "#6f8cff";
+  ctx.beginPath();
+  ctx.moveTo(f.x + 12, mid + 2);
+  ctx.lineTo(f.x + 46, mid - 3);
+  ctx.lineTo(f.x + 78, mid + 3);
+  ctx.lineTo(f.x + 116, mid - 2);
+  ctx.lineTo(f.x + 150, mid + 2);
+  ctx.stroke();
   ctx.strokeStyle = "#e05f5f";
-  ctx.beginPath(); ctx.moveTo(f.x + 160, f.y + f.h + 6); ctx.lineTo(f.x + 196, f.y + f.h + 11); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(f.x + 166, mid - 2);
+  ctx.lineTo(f.x + 198, mid + 2);
+  ctx.stroke();
+  ctx.strokeStyle = "#62b48c";
+  ctx.beginPath();
+  ctx.moveTo(f.x + 212, mid + 1);
+  ctx.lineTo(f.x + 240, mid - 1);
+  ctx.stroke();
+  ctx.strokeStyle = "#aebbcf";
+  ctx.lineWidth = 1.4;
+  rr(ctx, f.x, f.y, f.w, f.h, 3); ctx.stroke();
   ctx.restore();
 }
 
@@ -526,12 +546,27 @@ function drawPrinter(ctx, f) {
 
 function drawCooler(ctx, f) {
   ctx.save();
-  ctx.fillStyle = "#c8d4e2";
-  rr(ctx, f.x, f.y + 16, f.w, f.h - 16, 4); ctx.fill();
-  ctx.fillStyle = "#8fc3e8";
-  rr(ctx, f.x + 8, f.y, f.w - 16, 20, 6); ctx.fill();
+  shadowOn(ctx, 8, 0.15);
+  ctx.fillStyle = "#cbd6e3";
+  rr(ctx, f.x, f.y + 18, f.w, f.h - 18, 5); ctx.fill();
+  shadowOff(ctx);
+  ctx.fillStyle = "#dde6f1";
+  rr(ctx, f.x + 3, f.y + 21, f.w - 6, 8, 3); ctx.fill();
+  // 생수통
+  ctx.fillStyle = "#9fd0ee";
+  rr(ctx, f.x + 9, f.y + 2, f.w - 18, 20, 7); ctx.fill();
+  ctx.fillStyle = "#7fbde3";
+  rr(ctx, f.x + 13, f.y + 6, f.w - 26, 12, 4); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,0.55)";
+  rr(ctx, f.x + 12, f.y + 4, 5, 12, 3); ctx.fill();
+  // 꼭지
+  ctx.fillStyle = "#8fb4d2";
+  ctx.fillRect(f.x + f.w / 2 - 4, f.y, 8, 4);
+  // 수도꼭지
   ctx.fillStyle = "#5aa7dc";
-  ctx.fillRect(f.x + f.w / 2 - 3, f.y + f.h - 10, 6, 6);
+  ctx.fillRect(f.x + f.w / 2 - 3, f.y + f.h - 14, 6, 5);
+  ctx.fillStyle = "#9fb0c4";
+  ctx.fillRect(f.x + 6, f.y + f.h - 6, f.w - 12, 3);
   ctx.restore();
 }
 
@@ -642,7 +677,7 @@ function drawLabels(ctx) {
     ctx.fillText(r.en, x + 13, y + 12);
   }
   // 복도 표시
-  ctx.fillStyle = "rgba(150,170,200,0.55)";
+  ctx.fillStyle = "rgba(110,132,164,0.7)";
   ctx.font = "600 10px -apple-system, 'Apple SD Gothic Neo', sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("복도 · CORRIDOR", 640, 478);
