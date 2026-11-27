@@ -1,10 +1,10 @@
 // 합동 비서실 — 실시간 오피스 (Firebase Realtime Database)
-import { db } from "./config.js?v=20261127b";
+import { db } from "./config.js?v=20261127c";
 import {
   ref, set, onValue, onDisconnect, push, remove, update, query, limitToLast
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-import { W, H, ROOMS, buildBackground, zoneAt, standable, findPath } from "./office.js?v=20261127b";
-import { drawCharacter, drawPreview, SUIT_COLORS } from "./character.js?v=20261127b";
+import { W, H, ROOMS, buildBackground, zoneAt, standable, findPath } from "./office.js?v=20261127c";
+import { drawCharacter, drawPreview, SUIT_COLORS } from "./character.js?v=20261127c";
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -72,7 +72,7 @@ function updateCamera() {
   if (!w || !h) return;
   let scale, ox, oy;
   if (w < 720 && state.me && state.joined) {
-    scale = Math.max(0.5, Math.min(w / 660, h / 520));
+    scale = Math.max(0.62, Math.min(w / 520, h / 430));
     const cx = state.me.x, cy = state.me.y;
     ox = w / 2 - cx * scale;
     oy = h / 2 - cy * scale;
