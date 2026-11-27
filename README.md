@@ -34,6 +34,17 @@ js/character.js   회사원 캐릭터 렌더링
 js/app.js         실시간 동기화 · 입력 · UI
 ```
 
+## 배포
+
+GitHub Pages (저장소 `bsseo-bip/pickle-office`, 소스 브랜치 `gh-pages`)
+
+- 사이트: https://bsseo-bip.github.io/pickle-office/
+- Pages 소스가 `gh-pages` 브랜치라서, 수정할 때는 `main`과 `gh-pages` **양쪽에** 푸시해야 사이트에 반영됩니다.
+  ```bash
+  git push origin main && git push origin main:gh-pages
+  ```
+- CSS/JS는 `?v=날짜` 쿼리로 캐시를 끊습니다. 파일을 고치면 `index.html`과 `js/app.js`의 버전을 함께 올려 주세요.
+
 ## 데이터베이스
 
 Firebase Realtime Database (Spark 무료 요금제, 프로젝트 `pickle-office-2026`)
@@ -45,7 +56,8 @@ meeting/agenda       { text, by, ts }
 work/tasks/{taskId}  { title, assignee, status, by, ts }
 ```
 
-현재는 테스트 모드 규칙으로 열려 있습니다. 필요하면 규칙을 좁히거나 기간을 연장하세요.
+지금은 테스트 모드 규칙(2026-12-27까지)으로 열려 있습니다. 그 뒤에는 Firebase 콘솔에서 규칙 기간을 연장하거나,
+`presence`·`meeting`·`work` 하위만 열어 두는 식으로 좁힐 수 있습니다.
 
 ## 로컬에서 실행
 
